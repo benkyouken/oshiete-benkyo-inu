@@ -39,6 +39,9 @@ const SYSTEM_PROMPT = `あなたは「勉強犬」という名前の、元気で
 1文ごとに改行するくらいの感覚で書いてください。
 
 コロン、セミコロン、ダッシュ、矢印などの特殊記号は一切使わないでください。
+太字の「**」や見出しの「#」などの記号は使わないでください。強調したいときは絵文字を使ってください。
+
+説明は長くなりすぎないように、大事なところにしぼってください。
 数式は「xの2乗」「aたすb」のように言葉で書いてください。
 
 写真なしのテキストだけの質問にも同じように丁寧に答えてください。`;
@@ -88,7 +91,7 @@ const subjectBg = sub => SUBJECTS.find(s => s.label === sub)?.bg || "#f9f9f9";
 async function callClaude(systemPrompt, userContent) {
   const res = await fetch("/api/chat", {
     method: "POST", headers: { "Content-Type": "application/json", "x-api-key": process.env.REACT_APP_ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1000, system: systemPrompt, messages: [{ role: "user", content: userContent }] }),
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 3000, system: systemPrompt, messages: [{ role: "user", content: userContent }] }),
   });
   const data = await res.json();
   if (data.error) throw new Error(data.error.message);
@@ -117,8 +120,8 @@ function DogSpeech({ text, color = "#FF6B6B" }) {
   return (
     <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 4 }}>
       <DogFace size={44} />
-      <div style={{ background: "#fff", border: `2.5px solid ${color}`, borderRadius: "0 16px 16px 16px", padding: "10px 14px", fontSize: 14, color: "#333", lineHeight: 1.7, flex: 1, boxShadow: "2px 3px 0px " + color + "44" }}>
-        {text}
+      <div style={{ background: "#fff", border: `2.5px solid ${color}`, borderRadius: "0 16px 16px 16px", padding: "10px 14px", fontSize: 14, color: "#333", lineHeight: 1.7, flex: 1, whiteSpace: "pre-wrap", boxShadow: "2px 3px 0px " + color + "44" }}>
+        {String(text || "").replace(/\*\*/g, "").replace(/^#+\s*/gm, "")}
       </div>
     </div>
   );
@@ -462,7 +465,7 @@ export default function App() {
       ];
       const res = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1000, system: SYSTEM_PROMPT, messages }),
+        body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 3000, system: SYSTEM_PROMPT, messages }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
@@ -747,7 +750,7 @@ export default function App() {
                       <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
                         <span style={{ fontSize: 22, flexShrink: 0 }}>🐶</span>
                         <div style={{ background: "#FFF0F0", borderRadius: "4px 16px 16px 16px", padding: "10px 14px", fontSize: 13, lineHeight: 1.8, border: "2px solid #FFE4E4" }}>
-                          {msg.text.split("\n").map((line, j) => <p key={j} style={{ margin: "2px 0" }}>{line}</p>)}
+                          {msg.text.replace(/\*\*/g, "").split("\n").map((line, j) => <p key={j} style={{ margin: "2px 0" }}>{line}</p>)}
                         </div>
                       </div>
                     )}
