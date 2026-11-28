@@ -399,7 +399,7 @@ export default function App() {
   }, []);
 
   const handleHint = async () => {
-    if (!grade || !subject) return;
+    if (!grade || !subject) { setError("学年と科目を選んでね🐾"); return; }
     setHintLoading(true); setError(null);
     try {
       const text = await callClaude(HINT_PROMPT, buildUserContent(grade, subject, question, imageBase64));
@@ -409,7 +409,7 @@ export default function App() {
   };
 
   const handleAsk = async () => {
-    if (!grade || !subject) return;
+    if (!grade || !subject) { setError("学年と科目を選んでね🐾"); return; }
     if (!question.trim() && !imageBase64) { setError("質問を入力するか、写真を撮ってね🐾"); return; }
     setAnswerLoading(true); setError(null); setStep("answer");
     const logId = currentLogId || Date.now(); setCurrentLogId(logId);
@@ -581,11 +581,39 @@ export default function App() {
         {/* ── STEP 2: Camera prompt ── */}
         {step === "select" && (
           <section style={S.card}>
-            <div style={S.sectionTitle}><span style={S.stepDot}>2</span><span>問題の写真を撮ろう</span></div>
+            <div style={S.sectionTitle}><span style={S.stepDot}>2</span><span>質問しよう</span></div>
+
+            {/* チャットで質問 */}
+            <div style={{ fontSize: 12, fontWeight: "800", color: "#FF6B6B", marginBottom: 6 }}>💬 文字で質問する</div>
+            <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 10 }}>
+              <DogFace size={36} />
+              <div style={{ background: "#FFF0F0", border: "2px solid #FFE4E4", borderRadius: "4px 16px 16px 16px", padding: "8px 12px", fontSize: 13, color: "#555", lineHeight: 1.6 }}>
+                わからないことを、そのまま書いて送ってね🐾
+              </div>
+            </div>
+            <textarea value={question} onChange={e => { setQuestion(e.target.value); setError(null); }}
+              placeholder="例：一次関数の傾きってなに？"
+              style={S.input} rows={3} />
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <button onClick={handleHint} disabled={hintLoading || !question.trim()}
+                style={{ flex: 1, padding: "12px 6px", fontSize: 14, fontWeight: "900", background: !question.trim() ? "#F3F4F6" : hintLoading ? "#EDE9FE" : "linear-gradient(135deg,#8B5CF6,#6D28D9)", color: !question.trim() ? "#bbb" : hintLoading ? "#8B5CF6" : "#fff", border: "none", borderRadius: 14, cursor: question.trim() ? "pointer" : "default", boxShadow: question.trim() && !hintLoading ? "0 3px 0 #4C1D95" : "none" }}>
+                {hintLoading ? "考え中...🐾" : "💡 ヒントをもらう"}
+              </button>
+              <button onClick={handleAsk} disabled={answerLoading || !question.trim()}
+                style={{ flex: 1, padding: "12px 6px", fontSize: 14, fontWeight: "900", background: !question.trim() ? "#F3F4F6" : "linear-gradient(135deg,#FF6B6B,#FF9F43)", color: !question.trim() ? "#bbb" : "#fff", border: "none", borderRadius: 14, cursor: question.trim() ? "pointer" : "default", boxShadow: question.trim() ? "0 3px 0 #C2410C" : "none" }}>
+                📖 解説してもらう
+              </button>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0 12px", color: "#ccc", fontSize: 12, fontWeight: "700" }}>
+              <div style={{ flex: 1, height: 2, background: "#FFE4E4" }} />または<div style={{ flex: 1, height: 2, background: "#FFE4E4" }} />
+            </div>
+
+            {/* 写真で質問 */}
             <div onClick={goToCamera}
-              style={{ border: "3px dashed #FFB347", borderRadius: 16, padding: "28px 20px", textAlign: "center", cursor: "pointer", background: "#FFFBF0", transition: "background 0.15s" }}>
-              <div style={{ fontSize: 44, marginBottom: 6 }}>📸</div>
-              <div style={{ fontSize: 15, fontWeight: "900", color: "#FF9F43", marginBottom: 4 }}>ここをタップして撮影！</div>
+              style={{ border: "3px dashed #FFB347", borderRadius: 16, padding: "18px 16px", textAlign: "center", cursor: "pointer", background: "#FFFBF0", transition: "background 0.15s" }}>
+              <div style={{ fontSize: 34, marginBottom: 4 }}>📸</div>
+              <div style={{ fontSize: 14, fontWeight: "900", color: "#FF9F43", marginBottom: 2 }}>問題の写真を撮って質問する</div>
               <div style={{ fontSize: 12, color: "#FBBF24" }}>教科書・プリント・ノート、なんでもOK🐾</div>
             </div>
             {error && <div style={{ ...S.errorMsg, marginTop: 10 }}>{error}</div>}
